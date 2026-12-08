@@ -19,10 +19,16 @@ function giftLink(env: Env, a: Assignment, budget: string): string {
   return `${env.SITE_URL}/giftDetail/?${q}`;
 }
 
-function mailHtml(env: Env, a: Assignment, budget: string): string {
+function mailHtml(env: Env, a: Assignment, budget: string, organizer: string): string {
+  const budgetRow = budget
+    ? `<p style="margin:0 0 24px; font-size:16px; color:#ffffff;">Budget massimo: <strong>${esc(budget)}</strong></p>`
+    : "";
   return template
     .replaceAll("{{site}}", env.SITE_URL)
+    .replaceAll("{{preheader}}", `${esc(organizer)} ha organizzato il Secret Santa: scopri a chi fare il regalo`)
     .replaceAll("{{gifter}}", esc(a.gifter.name))
+    .replaceAll("{{organizer}}", esc(organizer))
+    .replaceAll("{{budget}}", budgetRow)
     .replaceAll("{{link}}", esc(giftLink(env, a, budget)));
 }
 
@@ -38,6 +44,7 @@ async function handleDraw(req: Request, env: Env): Promise<Response> {
   if (error) return json({ error }, 400);
 
   const { players, budget = "" } = body as { players: Player[]; budget?: string };
+  const organizer = players[0].name.trim(); // the frontend sends the organizer first
   const assignments = draw(players.map((p) => ({ name: p.name.trim(), email: p.email.trim() })), categories);
 
   const results = await Promise.allSettled(
@@ -45,9 +52,9 @@ async function handleDraw(req: Request, env: Env): Promise<Response> {
       env.EMAIL.send({
         from: { email: env.SENDER_EMAIL, name: "Santawski" },
         to: { email: a.gifter.email, name: a.gifter.name },
-        subject: "Secret Santa!",
-        html: mailHtml(env, a, budget),
-        text: `Ciao ${a.gifter.name}, scopri a chi fare il regalo: ${giftLink(env, a, budget)}`,
+        subject: `${organizer} ti ha invitato al Secret Santa 🎅`,
+        html: mailHtml(env, a, budget, organizer),
+        text: `Ciao ${a.gifter.name},\n${organizer} ti ha messo nel Secret Santa di Natale.\nScopri a chi fare il regalo: ${giftLink(env, a, budget)}`,
       }),
     ),
   );
