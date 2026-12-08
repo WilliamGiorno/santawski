@@ -1,0 +1,30 @@
+name = "santawski"
+main = "build/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+# The whole site (pages + API) is served under williamgiorno.dev/santawski
+routes = [{ pattern = "williamgiorno.dev", custom_domain = true }]
+
+[build]
+command = "cargo install -q worker-build && worker-build --release"
+
+[assets]
+directory = "public"
+binding = "ASSETS"
+run_worker_first = true
+
+[[send_email]]
+name = "EMAIL"
+
+# Max 3 draws per minute per client IP: every draw sends email from our domain
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+simple = { limit = 3, period = 60 }
+
+[vars]
+SITE_URL = "https://williamgiorno.dev/santawski"
+SENDER_EMAIL = "santawski@williamgiorno.dev"
+# Secret (wrangler secret put): LINK_SECRET, the HMAC key for gift links

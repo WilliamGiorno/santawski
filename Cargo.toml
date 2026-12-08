@@ -1,0 +1,25 @@
+[package]
+name = "santawski"
+version = "0.2.0"
+edition = "2024"
+description = "Secret Santa draws for groups of friends, as a Rust Cloudflare Worker"
+license = "MIT"
+repository = "https://github.com/WilliamGiorno/santawski"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+worker = "0.9"
+serde = { version = "1", features = ["derive"] }
+futures-util = "0.3"
+serde_json = "1"
+hmac = "0.12"
+sha2 = "0.10"
+base64 = "0.22"
+getrandom = { version = "0.2", features = ["js"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = "s"
