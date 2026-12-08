@@ -8,7 +8,7 @@ preview_urls = false
 routes = [{ pattern = "williamgiorno.dev", custom_domain = true }]
 
 [build]
-command = "cargo install -q worker-build && worker-build --release"
+command = "sh scripts/build.sh"
 
 [assets]
 directory = "public"
