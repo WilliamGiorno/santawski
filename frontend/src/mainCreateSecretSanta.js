@@ -1,3 +1,8 @@
+const API_URL =
+  location.hostname === "localhost"
+    ? "http://localhost:8787/api/draw"
+    : "https://santawski.williamgiorno.workers.dev/api/draw"; // shortcut: real subdomain known after the first deploy
+
 document.addEventListener("DOMContentLoaded", function () {
   const NAME_CREATOR = document.getElementById("nameCreator"),
     MAIL_CREATOR = document.getElementById("mailCreator"),
@@ -102,7 +107,7 @@ document.addEventListener("DOMContentLoaded", function () {
       document.querySelectorAll(".userContainer.correctUser").length &&
       document.querySelector("#contOrganizer.correctUser")
     ) {
-      if (document.querySelectorAll(".correctUser").length >= 2) {
+      if (document.querySelectorAll(".correctUser").length >= 3) {
         document
           .getElementById("buttonConfirmContainer")
           .classList.add("formReady");
@@ -118,7 +123,7 @@ document.addEventListener("DOMContentLoaded", function () {
           .classList.add("fadeIn");
         document.querySelector(
           "#buttonConfirmContainer button span"
-        ).innerHTML = "INSERT AT LEAST ONE PARTECIPANT";
+        ).innerHTML = "INSERT AT LEAST TWO PARTECIPANTS";
       }
     } else {
       document
@@ -146,7 +151,7 @@ document.addEventListener("DOMContentLoaded", function () {
         "LUDOPATIA",
         "OGGETTO CUTIE",
       ];
-      if (document.querySelectorAll(".correctUser").length >= 2) {
+      if (document.querySelectorAll(".correctUser").length >= 3) {
         //valido
         let players = [];
         partecipanti.forEach((pp) => {
@@ -155,17 +160,21 @@ document.addEventListener("DOMContentLoaded", function () {
             email: pp.querySelector("[name='email']").value,
           });
         });
-        axios
-          .post("https://amazonscrape-izsdosftgq-ey.a.run.app/SecretSanta/", {
+        fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
             players: players,
-          })
-          .then((res) => {
-            if (res.status) {
-              alert("GRUPPO CREATO CORRETTAMENTE", () =>
-                window.navigator("../")
-              );
+            budget: document.getElementById("budget").value.trim(),
+          }),
+        })
+          .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
+          .then(({ ok, data }) => {
+            if (ok) {
+              alert("GRUPPO CREATO: CONTROLLATE LE MAIL!");
+              window.location.href = "../";
             } else {
-              alert("ERRORE NELLA CREAZIONE");
+              alert("ERRORE: " + (data.error || "creazione non riuscita"));
             }
           })
           .catch(() => {

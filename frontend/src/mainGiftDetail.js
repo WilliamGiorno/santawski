@@ -21,7 +21,7 @@ setTimeout(() => {
     var foundString = parameter.match(
       new RegExp("[?&]" + item + "=([^&]*)(&?)", "i")
     );
-    return decodeURIComponent(foundString ? foundString[1] : foundString);
+    return foundString ? decodeURIComponent(foundString[1].replace(/\+/g, " ")) : "";
   }
   let dati = {
     player: QueryString("name"),
@@ -31,7 +31,7 @@ setTimeout(() => {
   };
   Object.keys(dati).forEach((kk) => {
     try {
-      document.getElementById(kk).innerHTML = dati[kk];
+      document.getElementById(kk).textContent = dati[kk];
     } catch (error) {
       console.error(error);
     }

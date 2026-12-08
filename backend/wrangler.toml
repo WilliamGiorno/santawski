@@ -1,0 +1,10 @@
+name = "santawski"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+rules = [{ type = "Text", globs = ["**/*.html"], fallthrough = true }]
+
+[vars]
+SITE_URL = "https://williamgiorno.github.io/santawski"
+ALLOWED_ORIGINS = "https://williamgiorno.github.io,http://localhost:8080"
+# Secrets (wrangler secret put): BREVO_API_KEY, SENDER_EMAIL
