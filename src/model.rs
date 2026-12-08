@@ -58,7 +58,8 @@ impl DrawRequest {
             return Err(format!("A draw needs {MIN_PLAYERS} to {MAX_PLAYERS} players"));
         }
         for p in &self.players {
-            if p.name.is_empty() || p.name.chars().count() > MAX_NAME_LEN {
+            // names end up in email subjects, where a line break would break the header
+            if p.name.is_empty() || p.name.chars().count() > MAX_NAME_LEN || p.name.contains(char::is_control) {
                 return Err(format!("Invalid name: \"{}\"", p.name));
             }
             if !is_email(&p.email) || p.email.len() > MAX_EMAIL_LEN {
@@ -70,7 +71,7 @@ impl DrawRequest {
         if emails.windows(2).any(|w| w[0] == w[1]) {
             return Err("The same email appears twice".into());
         }
-        if self.budget.chars().count() > MAX_BUDGET_LEN {
+        if self.budget.chars().count() > MAX_BUDGET_LEN || self.budget.contains(char::is_control) {
             return Err("Budget is too long".into());
         }
         Ok(self)
@@ -156,6 +157,12 @@ mod tests {
         assert_eq!(r.lang, Lang::En);
         let r: DrawRequest = serde_json::from_str(r#"{"players": [], "lang": "it"}"#).unwrap();
         assert_eq!(r.lang, Lang::It);
+    }
+
+    #[test]
+    fn rejects_control_characters() {
+        assert!(req(&[OK[0], OK[1], ("Da\r\nBcc: x", "d@x.it")], "").validate().is_err());
+        assert!(req(&OK, "20\n€").validate().is_err());
     }
 
     #[test]

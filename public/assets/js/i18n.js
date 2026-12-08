@@ -104,7 +104,10 @@ document.addEventListener("DOMContentLoaded", () => {
   link.addEventListener("click", (e) => {
     e.preventDefault();
     localStorage.setItem("lang", other);
-    location.reload();
+    // ?lang= wins over the saved choice, so drop it or the switch would do nothing
+    const url = new URL(location.href);
+    url.searchParams.delete("lang");
+    location.replace(url);
   });
   document.body.appendChild(link);
 });

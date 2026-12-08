@@ -10,6 +10,7 @@ pub mod link;
 pub mod mail;
 pub mod model;
 
+use futures_util::future::join_all;
 use serde_json::json;
 use worker::email::{EmailAddress, SendEmailBuilder};
 use worker::*;
@@ -60,8 +61,8 @@ async fn handle_draw(mut req: Request, env: &Env) -> Result<Response> {
     let assignments = draw::draw(&request.players, &categories, random_below);
     let emailer = env.send_email("EMAIL")?;
 
-    let mut failed = Vec::new();
-    for a in &assignments {
+    // Send all emails at once: one at a time, a 50-player draw would take many seconds.
+    let sends = assignments.iter().map(|a| {
         let gift = link::Gift {
             giver: a.giver.name.clone(),
             receiver: a.receiver.name.clone(),
@@ -77,7 +78,6 @@ async fn handle_draw(mut req: Request, env: &Env) -> Result<Response> {
             &request.budget,
             &gift_url,
         );
-
         let message = SendEmailBuilder::new_with_email_address_and_str(
             &EmailAddress::new("Santawski", &sender),
             &a.giver.email,
@@ -85,11 +85,16 @@ async fn handle_draw(mut req: Request, env: &Env) -> Result<Response> {
         );
         message.set_html(&m.html);
         message.set_text(&m.text);
-        if let Err(e) = emailer.send_with_builder(&message).await {
-            console_error!("email to {} failed: {:?}", a.giver.email, e);
-            failed.push(a.giver.email.clone());
+        let emailer = &emailer;
+        async move {
+            let result = emailer.send_with_builder(&message).await;
+            result.err().map(|e| {
+                console_error!("email to {} failed: {:?}", a.giver.email, e);
+                a.giver.email.clone()
+            })
         }
-    }
+    });
+    let failed: Vec<String> = join_all(sends).await.into_iter().flatten().collect();
 
     if failed.is_empty() {
         Response::from_json(&json!({ "sent": assignments.len() }))
