@@ -41,6 +41,10 @@ Locally no email leaves the machine: wrangler saves each one under `.wrangler/tm
 
 ## Deploy
 
+Every push to `main` is deployed by [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), connected to this repository (root directory `/`, deploy command `npx wrangler deploy`). The build runs `scripts/build.sh`, which installs Rust when the build image lacks it.
+
+By hand:
+
 ```bash
 npx wrangler secret put LINK_SECRET          # once: a long random string
 npx wrangler deploy
