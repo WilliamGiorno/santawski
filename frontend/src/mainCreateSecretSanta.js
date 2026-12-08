@@ -1,7 +1,4 @@
-const API_URL =
-  location.hostname === "localhost"
-    ? "http://localhost:8787/api/draw"
-    : "https://santawski.williamgiorno.workers.dev/api/draw"; // shortcut: real subdomain known after the first deploy
+const API_URL = "../api/draw"; // same Worker that serves the site, under /santawski
 
 document.addEventListener("DOMContentLoaded", function () {
   const NAME_CREATOR = document.getElementById("nameCreator"),

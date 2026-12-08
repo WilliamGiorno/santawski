@@ -4,9 +4,25 @@ compatibility_date = "2026-12-01"
 workers_dev = true
 preview_urls = false
 
+# The whole site (frontend + API) is served under williamgiorno.dev/santawski
+routes = [{ pattern = "williamgiorno.dev", custom_domain = true }]
+
 rules = [{ type = "Text", globs = ["**/*.html"], fallthrough = true }]
 
+[assets]
+directory = "../frontend/src"
+binding = "ASSETS"
+run_worker_first = true
+
+[[send_email]]
+name = "EMAIL"
+
+# Max 3 draws per minute per IP: every draw sends mail from our domain
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+simple = { limit = 3, period = 60 }
+
 [vars]
-SITE_URL = "https://williamgiorno.github.io/santawski"
-ALLOWED_ORIGINS = "https://williamgiorno.github.io,http://localhost:8080"
-# Secrets (wrangler secret put): BREVO_API_KEY, SENDER_EMAIL
+SITE_URL = "https://williamgiorno.dev/santawski"
+SENDER_EMAIL = "santawski@williamgiorno.dev"
