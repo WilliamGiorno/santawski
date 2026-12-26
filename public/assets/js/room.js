@@ -35,6 +35,7 @@ async function api(path, { method = "GET", body } = {}) {
 async function refresh() {
   try {
     view = await api("");
+    el("roomError").hidden = true;
     showRoom();
   } catch (code) {
     if (code === "not_member") {
@@ -62,6 +63,8 @@ async function join(e) {
   } catch (code) {
     el("joinError").textContent = errorText(code);
     el("joinError").hidden = false;
+  } finally {
+    // also after a success: whoever gets removed comes back to this form
     button.disabled = false;
     button.querySelector("span").textContent = t("join");
   }
@@ -152,6 +155,9 @@ function shouldPoll() {
   return view ? !view.drawn : el("problem").dataset.code === "network";
 }
 
+// another invite opened in the same tab changes only the hash
+window.addEventListener("hashchange", () => location.reload());
+
 document.addEventListener("DOMContentLoaded", () => {
   // the same entrance as the other pages
   setTimeout(() => {
@@ -175,10 +181,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (uid) act("/remove", { uid }, null);
   });
   el("copyLink").addEventListener("click", async (e) => {
+    const button = e.currentTarget; // null after an await
     try {
       await navigator.clipboard.writeText(el("inviteLink").value);
-      e.currentTarget.textContent = t("copied");
-      setTimeout(() => (e.currentTarget.textContent = t("copyLink")), 2000);
+      button.textContent = t("copied");
+      setTimeout(() => (button.textContent = t("copyLink")), 2000);
     } catch {
       el("inviteLink").select();
     }
