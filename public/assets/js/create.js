@@ -88,17 +88,7 @@ document.addEventListener("DOMContentLoaded", function () {
     el.querySelector("input").classList.add("border-red-500");
     el.querySelector("p").classList.remove("hidden");
     el.querySelector("input").classList.remove("correct");
-    let inputContainer = el.closest(".userContainer"),
-      twoInput = inputContainer.querySelectorAll("input");
-    if (
-      twoInput[0].classList.contains("correct") &&
-      twoInput[1].classList.contains("correct")
-    ) {
-      inputContainer.classList.add("correctUser");
-      document.querySelector("#buttonAddContainer button").click();
-    } else {
-      inputContainer.classList.remove("correctUser");
-    }
+    el.closest(".userContainer").classList.remove("correctUser");
     checkConfirmForm();
   }
   function checkConfirmForm() {
@@ -135,8 +125,8 @@ document.addEventListener("DOMContentLoaded", function () {
     .addEventListener("click", (e) => {
       e.preventDefault();
       let participants = document.querySelectorAll(".correctUser");
-      if (document.querySelectorAll(".correctUser").length >= 3) {
-                let players = [];
+      if (participants.length >= 3) {
+        let players = [];
         participants.forEach((pp) => {
           players.push({
             name: pp.querySelector("[name='name']").value,
