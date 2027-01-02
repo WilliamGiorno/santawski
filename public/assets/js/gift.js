@@ -1,21 +1,29 @@
-// Gift page: the link in the email is /gift/?t=<signed token>. The Worker
-// checks the signature and returns the details, so a link cannot be edited
-// to show someone else's gift.
+// Gift page: the link in the room (and in the emails sent before) is /gift/?t=<signed token>.
+// The Worker checks the signature and returns the details, so a link cannot be edited
+// to show someone else's gift. A bad link is a 400; any other failure is the server or the network.
 async function loadGift() {
   const token = new URLSearchParams(location.search).get("t") || "";
+  let res;
   try {
-    const res = await fetch(`../api/gift?t=${encodeURIComponent(token)}`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const gift = await res.json();
-    for (const field of ["giver", "receiver", "category", "budget"]) {
-      document.getElementById(field).textContent = gift[field];
-    }
-    if (!gift.budget) document.getElementById("budgetRow").remove();
-    document.getElementById("gift").classList.remove("hidden");
-  } catch (err) {
-    console.error(err);
-    document.getElementById("invalid").classList.remove("hidden");
+    res = await fetch(`../api/gift?t=${encodeURIComponent(token)}`);
+  } catch {
+    document.getElementById("offline").classList.remove("hidden");
+    return;
   }
+  if (res.status === 400) {
+    document.getElementById("invalid").classList.remove("hidden");
+    return;
+  }
+  if (!res.ok) {
+    document.getElementById("offline").classList.remove("hidden");
+    return;
+  }
+  const gift = await res.json();
+  for (const field of ["giver", "receiver", "category", "budget"]) {
+    document.getElementById(field).textContent = gift[field];
+  }
+  if (!gift.budget) document.getElementById("budgetRow").remove();
+  document.getElementById("gift").classList.remove("hidden");
 }
 
 // Fade-in of the page and the side illustrations

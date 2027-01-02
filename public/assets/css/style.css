@@ -371,3 +371,67 @@ form #buttonConfirmContainer.formReady button img {
   font-size: 14px;
   text-decoration: none;
 }
+
+/* Room page: the box, the list of people and the buttons */
+.roomBox {
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: 0px 0px 5px -1px #f80000;
+  border-radius: 1.5rem;
+}
+.roomInput {
+  display: block;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: #e5e7eb;
+  color: #374151;
+  border-radius: 0.375rem;
+}
+.roomActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.roomButton {
+  transition: 0.5s cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+.roomButton:hover:not(:disabled) {
+  transform: scale(1.05);
+  filter: brightness(0.9);
+}
+.roomButton:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.roomList {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  max-width: 28rem;
+}
+.roomList li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 0.75rem;
+  color: #fff;
+}
+.roomList .roomTag {
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+.roomRemove {
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.5rem;
+  background-color: #f80000;
+  color: #fff;
+  transition: 0.3s ease-in-out;
+}
+.roomRemove:hover {
+  filter: brightness(0.9);
+}
